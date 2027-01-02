@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Article Context Reader settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <form id="form" novalidate>
+    <h1>Settings</h1>
+
+    <label for="wpm">Reading speed (words per minute)</label>
+    <input id="wpm" type="number" min="50" max="1000" step="10" inputmode="numeric">
+    <p class="hint">Between 50 and 1000. Average adult reading speed is roughly 200–250. <button id="reset-wpm" class="link" type="button">Use default (220)</button></p>
+
+    <label for="backend-url">Backend address</label>
+    <input id="backend-url" type="url" placeholder="http://localhost:8787" autocomplete="off" spellcheck="false">
+    <p class="hint">The server that creates summaries. Plain <code>http://</code> works only for localhost; anything else needs <code>https://</code>. Saving asks Chrome for permission to contact that address.</p>
+
+    <label for="token">Access token (optional)</label>
+    <input id="token" type="password" autocomplete="off" spellcheck="false">
+    <p class="hint">Only needed if your backend sets <code>EXTENSION_TOKEN</code>. Stored on this device only.</p>
+
+    <div class="row">
+      <button id="save" type="submit" class="primary">Save</button>
+      <button id="test" type="button" class="secondary">Test connection</button>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+  </form>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

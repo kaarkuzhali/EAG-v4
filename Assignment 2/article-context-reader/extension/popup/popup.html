@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Article Context Reader</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="bar">
+    <span class="brand">Article Context Reader <span id="version" class="version"></span></span>
+    <button id="open-options" class="icon-btn" type="button" aria-label="Open settings" title="Settings">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.7 7.7 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.4h-4a.5.5 0 0 0-.5.4l-.4 2.6c-.6.3-1.2.6-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.7 7.7 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.6c0 .2.3.4.5.4h4c.2 0 .5-.2.5-.4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <!-- Checking the page -->
+    <section id="state-checking" class="state" role="status">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Reading this page…</p>
+    </section>
+
+    <!-- Unsupported page (chrome://, Web Store, PDF viewer, …) -->
+    <section id="state-unsupported" class="state" hidden>
+      <h2>This page can't be read</h2>
+      <p id="unsupported-reason"></p>
+    </section>
+
+    <!-- Supported page, but no article-like text -->
+    <section id="state-no-article" class="state" hidden>
+      <h2>No article found</h2>
+      <p id="no-article-reason"></p>
+      <p class="muted">Open an article, blog post or long-form page and try again.</p>
+    </section>
+
+    <!-- Article found -->
+    <section id="article-panel" hidden>
+      <h1 id="article-title" class="article-title"></h1>
+      <p id="article-source" class="muted"></p>
+
+      <div class="stats">
+        <div class="time">
+          <span id="reading-time" class="time-value"></span>
+          <span class="time-label">to read</span>
+        </div>
+        <dl class="facts">
+          <div><dt>Length</dt><dd id="word-count"></dd></div>
+          <div><dt>Speed</dt><dd id="wpm"></dd></div>
+        </dl>
+      </div>
+
+      <p id="extract-warning" class="notice" hidden></p>
+
+      <button id="summarize-btn" class="primary" type="button">Summarize</button>
+      <p class="privacy-note">
+        Summarize sends this article's text to <strong id="backend-host"></strong>.
+        Nothing is sent before you click, and the extension doesn't save the text or the summary.
+      </p>
+    </section>
+
+    <!-- Summarizing -->
+    <section id="state-loading" class="state" role="status" aria-live="polite" hidden>
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="loading-text">Summarizing…</p>
+      <p id="loading-hint" class="muted" hidden>Still working. A model that has to load first, a slow model or a long article can take a few minutes. The backend keeps the connection alive, so there is nothing you need to do.</p>
+      <button id="cancel-btn" class="secondary" type="button">Cancel</button>
+    </section>
+
+    <!-- Failed -->
+    <section id="state-error" class="state error" role="alert" hidden>
+      <h2>Couldn't summarize</h2>
+      <p id="error-message"></p>
+      <button id="retry-btn" class="secondary" type="button">Try again</button>
+    </section>
+
+    <!-- Results -->
+    <section id="results" hidden>
+      <!-- Live status while the summary is being written -->
+      <div id="stream-status" class="stream-status" role="status" hidden>
+        <span class="spinner small" aria-hidden="true"></span>
+        <span id="stream-text">Writing the summary…</span>
+        <button id="stream-cancel" class="secondary small" type="button">Cancel</button>
+      </div>
+
+      <article id="summary-card" class="card from-article" aria-labelledby="summary-heading">
+        <header>
+          <h2 id="summary-heading">Summary</h2>
+          <span class="badge badge-article">Says what the article says</span>
+        </header>
+        <p id="summary-overview" class="overview"></p>
+        <ul id="summary-points" class="points"></ul>
+      </article>
+
+      <p id="context-pending" class="context-pending" hidden>
+        Background context appears once the summary is finished and its references have been checked.
+      </p>
+
+      <article id="context-card" class="card added" aria-labelledby="context-heading">
+        <header>
+          <h2 id="context-heading">Context</h2>
+          <span class="badge badge-added">Added background, not from the article</span>
+        </header>
+        <p class="disclaimer">
+          Written by an AI model from general knowledge, so it can be wrong or out of date.
+          Items with a reference link can be checked; the rest can't.
+        </p>
+        <ul id="context-list" class="context-list"></ul>
+        <p id="context-empty" class="muted" hidden>No extra background was needed for this article.</p>
+      </article>
+
+      <aside id="notes-card" class="notes" hidden aria-labelledby="notes-heading">
+        <h2 id="notes-heading">Limits of this summary</h2>
+        <ul id="notes-list"></ul>
+      </aside>
+    </section>
+  </main>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

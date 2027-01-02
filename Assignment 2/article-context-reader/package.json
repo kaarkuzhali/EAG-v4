@@ -1,0 +1,14 @@
+{
+  "name": "article-context-reader",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chrome extension + small backend that gives reading time, a summary, and clearly-labelled background context for long articles.",
+  "type": "module",
+  "engines": { "node": ">=20.12" },
+  "scripts": {
+    "start": "node backend/server.js",
+    "test": "node --test --test-timeout=60000",
+    "doctor": "node backend/scripts/doctor.js",
+    "stream-log": "node backend/scripts/stream-log.js"
+  }
+}
